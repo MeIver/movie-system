@@ -1,28 +1,71 @@
 {% extends 'base.html' %}
 
+{% block title %}我的收藏 - FreshPotatoes{% endblock %}
+
 {% block content %}
-<div class="container">
-    <div class="row">
-        <div class="col-12">
-          <ul class="list-group list-group-flush">
-            {% for movie in likes %}
-            <li class="list-group-item" style="display: flex">
-                {% if movie.image %}
-                    <img src="{{ movie.image }}" style="width: 20%;height: 30%">
-                {% else %}
-                    <img src="{{ url_for('static',filename='images/backup.jpg') }}" style="width: 20%;height: 30%">
-                {% endif %}
-                <div style="margin-left: 5%">
-                    <h4 style="margin-bottom: 4%;width: 800px">{{ movie.title }}</h4>
-                    <p>{{ movie.year }}</p>
-                    <span class="float-right">
-                        <a class="btn btn-primary" href="https://search.douban.com/movie/subject_search?search_text={{movie.title}}&cat=1002" target="_blank" title="如果您需要图片，可以前往网络搜索">前往豆瓣</a>
-                    </span>
-                </div>
-            </li>
-            {% endfor %}
-          </ul>
+<section class="search-section">
+    <div class="container">
+        <div class="search-card mb-4" data-animate>
+            <div class="text-center">
+                <i class="fas fa-heart fa-3x mb-3" style="color: var(--accent-wine-light);"></i>
+                <h2 class="auth-title">我的收藏</h2>
+                <p class="text-muted mb-0">
+                    {% if likes and likes|length > 0 %}
+                    共收藏 {{ likes|length }} 部电影
+                    {% else %}
+                    暂无收藏电影
+                    {% endif %}
+                </p>
+            </div>
         </div>
+        
+        {% if likes and likes|length > 0 %}
+        <div class="row">
+            <div class="col-12">
+                {% for movie in likes %}
+                <div class="movie-list-item" style="animation-delay: {{ loop.index * 0.1 }}s;" data-animate>
+                    <div class="movie-list-poster">
+                        {% if movie.image %}
+                            {% if movie.image.startswith('http') %}
+                            <img src="{{ movie.image }}" alt="{{ movie.title }}" onerror="this.src='{{ url_for('static', filename='images/backup.jpg') }}'">
+                            {% else %}
+                            <img src="{{ url_for('static', filename=movie.image) }}" alt="{{ movie.title }}" onerror="this.src='{{ url_for('static', filename='images/backup.jpg') }}'">
+                            {% endif %}
+                        {% else %}
+                        <img src="{{ url_for('static', filename='images/backup.jpg') }}" alt="{{ movie.title }}">
+                        {% endif %}
+                    </div>
+                    <div class="movie-list-info">
+                        <h4 class="movie-list-title">{{ movie.title }}</h4>
+                        <p class="movie-list-meta">
+                            <i class="fas fa-calendar-alt me-1"></i>{{ movie.year if movie.year else '未知年份' }}
+                            <span class="mx-2">|</span>
+                            <i class="fas fa-heart me-1" style="color: var(--accent-wine-light);"></i>已收藏
+                        </p>
+                        <div class="movie-list-actions">
+                            <a href="{{ url_for('detail', movie_id=movie.id) }}" class="btn btn-primary-custom btn-sm">
+                                <i class="fas fa-info-circle me-1"></i>查看详情
+                            </a>
+                            <a href="https://search.douban.com/movie/subject_search?search_text={{ movie.title }}&cat=1002" 
+                               target="_blank" class="btn btn-custom btn-sm">
+                                <i class="fas fa-external-link-alt me-1"></i>豆瓣搜索
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% else %}
+        <div class="text-center py-5" data-animate>
+            <i class="fas fa-heart fa-4x mb-4" style="color: var(--text-muted);"></i>
+            <h4 class="text-muted">还没有收藏任何电影</h4>
+            <p class="text-muted mb-4">浏览电影并点击收藏按钮，将喜欢的电影添加到这里</p>
+            <a href="{{ url_for('index') }}" class="btn btn-primary-custom">
+                <i class="fas fa-film me-2"></i>浏览电影
+            </a>
+        </div>
+        {% endif %}
     </div>
-</div>
+</section>
 {% endblock %}

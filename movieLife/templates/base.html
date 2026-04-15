@@ -1,54 +1,200 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="zh-CN">
 <head>
     {% block head %}
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title> FreshPotatoes（尚在开发中） </title>
+    <title>{% block title %}FreshPotatoes - 电影推荐系统{% endblock %}</title>
     <link rel="icon" href="{{ url_for('static', filename='favicon.ico') }}">
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/style_add.css') }}">
-{#    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" type="text/css">#}
-{#    <!--<link rel="stylesheet" href="{{ url_for('static', filename='css/materialize.css') }}" type="text/css">-->#}
-    <script src="https://cdn.jsdelivr.net/npm/jquery@3.5.1/dist/jquery.slim.min.js" integrity="sha384-DfXdz2htPH0lsSSs5nCTpuj/zy4C+OGpamoFVy38MVBnE+IbbVYUew+OrCXaRkfj" crossorigin="anonymous"></script>
-    <script src="https://cdn.jsdelivr.net/npm/popper.js@1.16.1/dist/umd/popper.min.js" integrity="sha384-9/reFTGAW83EW2RDu2S0VKaIzap3H66lZH81PoYlFhbGU+6BZp6G7niu735Sk7lN" crossorigin="anonymous"></script>
-    <link href="https://cdn.bootcdn.net/ajax/libs/twitter-bootstrap/4.6.0/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
     {% endblock %}
 </head>
 <body>
-<div class="container" style="margin-top: 24px;color: #505050">
-    <h2 class="blue-text" style="margin-bottom: 20px">
-        FreshPotatoes
-    </h2>
-</div>
-<div class="container">
-    <div class="row">
-        <div class="col-12">
-            <nav class="navbar navbar-light" style="background-color: #e3f2fd;">
-                <div class="container">
-                    <ul class="nav justify-content-center">
-                        <li class="nav-item"><a class="nav-link" href="{{ url_for('index') }}">主页</a></li>
+    <nav class="navbar navbar-expand-lg navbar-main">
+        <div class="container">
+            <a class="navbar-brand" href="{{ url_for('index') }}">
+                <i class="fas fa-film"></i>
+                <span>FreshPotatoes</span>
+            </a>
+            
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarMain" aria-controls="navbarMain" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            
+            <div class="collapse navbar-collapse" id="navbarMain">
+                <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                    <li class="nav-item">
+                        <a class="nav-link {% if request.endpoint == 'index' %}active{% endif %}" href="{{ url_for('index') }}">
+                            <i class="fas fa-home me-1"></i>主页
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {% if request.endpoint == 'search' %}active{% endif %}" href="{{ url_for('search') }}">
+                            <i class="fas fa-search me-1"></i>搜索
+                        </a>
+                    </li>
                     {% if current_user.is_authenticated %}
-                        <li class="nav-item"><a class="nav-link" href="{{ url_for('logout') }}">退出登录</a></li>
-                        <li class="nav-item"><a class="nav-link" href="{{ url_for('preference',user_id=current_user.id) }}">收藏</a></li>
-                    {% else %}
-                        <li class="nav-item"><a class="nav-link" href="{{ url_for('login') }}">登录</a></li>
+                    <li class="nav-item">
+                        <a class="nav-link {% if request.endpoint == 'preference' %}active{% endif %}" href="{{ url_for('preference', user_id=current_user.id) }}">
+                            <i class="fas fa-heart me-1"></i>我的收藏
+                        </a>
+                    </li>
                     {% endif %}
-                        <li class="nav-item"><a class="nav-link" href="{{ url_for('search') }}">搜索</a></li>
-                        <li class="nav-item"><a class="nav-link" href="{{ url_for('register') }}">注册</a></li>
+                </ul>
+                
+                <form class="search-box me-3 d-none d-lg-block" method="post" action="{{ url_for('search') }}">
+                    <i class="fas fa-search"></i>
+                    <input type="text" name="title" placeholder="搜索电影..." autocomplete="off">
+                </form>
+                
+                <div class="d-flex align-items-center">
+                    {% if current_user.is_authenticated %}
+                    <div class="dropdown">
+                        <a class="btn btn-custom dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            <i class="fas fa-user-circle me-1"></i>{{ current_user.username }}
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end" style="background: var(--bg-glass); border: 1px solid var(--border-color);">
+                            <li><a class="dropdown-item text-light" href="{{ url_for('preference', user_id=current_user.id) }}"><i class="fas fa-heart me-2"></i>我的收藏</a></li>
+                            <li><hr class="dropdown-divider" style="border-color: var(--border-color);"></li>
+                            <li><a class="dropdown-item text-light" href="{{ url_for('logout') }}"><i class="fas fa-sign-out-alt me-2"></i>退出登录</a></li>
+                        </ul>
+                    </div>
+                    {% else %}
+                    <a class="btn btn-custom me-2" href="{{ url_for('login') }}">
+                        <i class="fas fa-sign-in-alt me-1"></i>登录
+                    </a>
+                    <a class="btn btn-primary-custom" href="{{ url_for('register') }}">
+                        <i class="fas fa-user-plus me-1"></i>注册
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main class="main-content">
+        {% for message in get_flashed_messages() %}
+        <div class="container mt-3">
+            <div class="alert-custom">
+                <i class="fas fa-info-circle me-2"></i>{{ message }}
+            </div>
+        </div>
+        {% endfor %}
+        
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="footer-main">
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-4 col-md-6 mb-4">
+                    <div class="footer-brand">
+                        <i class="fas fa-film"></i>
+                        <span>FreshPotatoes</span>
+                    </div>
+                    <p class="footer-desc">
+                        发现精彩电影，探索无限可能。FreshPotatoes为您提供个性化的电影推荐服务，让每一次观影都成为难忘的体验。
+                    </p>
+                    <div class="footer-social">
+                        <a href="#" title="微博"><i class="fab fa-weibo"></i></a>
+                        <a href="#" title="微信"><i class="fab fa-weixin"></i></a>
+                        <a href="#" title="豆瓣"><i class="fas fa-book"></i></a>
+                        <a href="#" title="GitHub"><i class="fab fa-github"></i></a>
+                    </div>
+                </div>
+                
+                <div class="col-lg-2 col-md-6 mb-4">
+                    <h5 class="footer-title">快速链接</h5>
+                    <ul class="footer-links">
+                        <li><a href="{{ url_for('index') }}"><i class="fas fa-chevron-right me-1"></i>首页</a></li>
+                        <li><a href="{{ url_for('search') }}"><i class="fas fa-chevron-right me-1"></i>搜索电影</a></li>
+                        {% if current_user.is_authenticated %}
+                        <li><a href="{{ url_for('preference', user_id=current_user.id) }}"><i class="fas fa-chevron-right me-1"></i>我的收藏</a></li>
+                        {% endif %}
                     </ul>
                 </div>
-            </nav>
+                
+                <div class="col-lg-2 col-md-6 mb-4">
+                    <h5 class="footer-title">用户中心</h5>
+                    <ul class="footer-links">
+                        {% if current_user.is_authenticated %}
+                        <li><a href="{{ url_for('logout') }}"><i class="fas fa-chevron-right me-1"></i>退出登录</a></li>
+                        {% else %}
+                        <li><a href="{{ url_for('login') }}"><i class="fas fa-chevron-right me-1"></i>登录</a></li>
+                        <li><a href="{{ url_for('register') }}"><i class="fas fa-chevron-right me-1"></i>注册</a></li>
+                        {% endif %}
+                    </ul>
+                </div>
+                
+                <div class="col-lg-4 col-md-6 mb-4">
+                    <h5 class="footer-title">关于我们</h5>
+                    <p class="text-muted mb-3">
+                        FreshPotatoes是一个基于Flask开发的个性化电影推荐系统，采用协同过滤算法为您推荐最合适的电影。
+                    </p>
+                    <div class="d-flex gap-2">
+                        <a href="#" class="btn btn-custom btn-sm">
+                            <i class="fas fa-envelope me-1"></i>联系我们
+                        </a>
+                        <a href="#" class="btn btn-custom btn-sm">
+                            <i class="fas fa-question-circle me-1"></i>帮助中心
+                        </a>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="footer-bottom">
+                <p class="mb-0">
+                    <i class="fas fa-copyright me-1"></i>2024 FreshPotatoes. All Rights Reserved. 
+                    <span class="mx-2">|</span>
+                    Made with <i class="fas fa-heart text-danger"></i> by Movie Lovers
+                </p>
+            </div>
         </div>
-    </div>
-</div>
-<div class="container">
-    {% for message in get_flashed_messages() %}
-        <div class="alert">{{ message }}</div>
-    {% endfor %}
-    {% block content %}{% endblock %}
-</div>
-    <footer style="margin-top: 64px;color: #6c757d">
     </footer>
 
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const navbar = document.querySelector('.navbar-main');
+            
+            window.addEventListener('scroll', function() {
+                if (window.scrollY > 50) {
+                    navbar.classList.add('scrolled');
+                } else {
+                    navbar.classList.remove('scrolled');
+                }
+            });
+            
+            const lazyImages = document.querySelectorAll('.lazy-load');
+            const imageObserver = new IntersectionObserver((entries, observer) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        const img = entry.target;
+                        img.classList.add('loaded');
+                        observer.unobserve(img);
+                    }
+                });
+            });
+            
+            lazyImages.forEach(img => imageObserver.observe(img));
+            
+            const animatedElements = document.querySelectorAll('[data-animate]');
+            const animateObserver = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.style.animationPlayState = 'running';
+                    }
+                });
+            }, { threshold: 0.1 });
+            
+            animatedElements.forEach(el => {
+                el.style.animationPlayState = 'paused';
+                animateObserver.observe(el);
+            });
+        });
+    </script>
+    {% block scripts %}{% endblock %}
 </body>
 </html>

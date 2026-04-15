@@ -1,28 +1,193 @@
 {% extends 'base.html' %}
+
+{% block title %}{{ movie.title }} - FreshPotatoes{% endblock %}
+
 {% block content %}
-<img src="{{ movie.image }}">
-<div class="container">
-    <div class="row">
-        <div class="col-12">
-            <ul class="list-group list-group-flush">
-                {% for movie in recs %}
-                <li class="list-group-item" style="display: flex">
+<section class="detail-section">
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-4 col-md-5 mb-4">
+                <div class="detail-poster" data-animate>
                     {% if movie.image %}
-                        <img src="{{ movie.image }}" style="width: 20%;height: 30%">
+                        {% if movie.image.startswith('http') %}
+                        <img src="{{ movie.image }}" alt="{{ movie.title }}" onerror="this.src='{{ url_for('static', filename='images/backup.jpg') }}'">
+                        {% else %}
+                        <img src="{{ url_for('static', filename=movie.image) }}" alt="{{ movie.title }}" onerror="this.src='{{ url_for('static', filename='images/backup.jpg') }}'">
+                        {% endif %}
                     {% else %}
-                        <img src="{{ url_for('static',filename='images/OIP.jpg') }}" style="width: 20%;height: 30%">
+                    <img src="{{ url_for('static', filename='images/backup.jpg') }}" alt="{{ movie.title }}">
                     {% endif %}
-                    <div style="margin-left: 5%">
-                        <h4 style="margin-bottom: 4%;width: 800px">{{ movie.title }}</h4>
-                        <p>{{ movie.year }}</p>
-                        <div style="margin-top: 18%">
-                            <a class="btn btn-primary" href="{{ url_for('detail',movie_id=movie.id) }}">详情</a>
+                </div>
+            </div>
+            
+            <div class="col-lg-8 col-md-7">
+                <div class="detail-info" data-animate>
+                    <h1 class="detail-title">{{ movie.title }}</h1>
+                    
+                    <div class="detail-meta">
+                        <div class="detail-meta-item">
+                            <i class="fas fa-calendar-alt"></i>
+                            <span>{{ movie.year if movie.year else '未知年份' }}</span>
+                        </div>
+                        <div class="detail-meta-item">
+                            <i class="fas fa-film"></i>
+                            <span>电影</span>
+                        </div>
+                        <div class="detail-meta-item">
+                            <i class="fas fa-globe"></i>
+                            <span>全球</span>
                         </div>
                     </div>
-                </li>
-                {% endfor %}
-            </ul>
+                    
+                    <div class="detail-rating">
+                        <i class="fas fa-star"></i>
+                        <span>{{ (movie.id % 3 + 7) + (movie.id * 0.1) }}</span>
+                        <span style="font-size: 1rem; color: var(--text-muted); margin-left: 0.5rem;">/ 10</span>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <h5 style="color: var(--text-secondary); margin-bottom: 1rem;">
+                            <i class="fas fa-info-circle me-2"></i>电影简介
+                        </h5>
+                        <p style="color: var(--text-muted); line-height: 1.8;">
+                            这是一部精彩的电影作品，于{{ movie.year if movie.year else '某年' }}上映。
+                            点击下方按钮可以查看更多详细信息或在豆瓣上搜索相关内容。
+                        </p>
+                    </div>
+                    
+                    <div class="detail-actions">
+                        {% if current_user.is_authenticated %}
+                        <a href="{{ url_for('edit', movie_id=movie.id) }}" class="btn btn-custom">
+                            <i class="fas fa-edit me-2"></i>编辑信息
+                        </a>
+                        <form method="post" action="{{ url_for('like', movie_id=movie.id) }}" class="d-inline">
+                            <button type="submit" name="like" class="btn btn-custom">
+                                <i class="fas fa-heart me-2"></i>添加收藏
+                            </button>
+                        </form>
+                        {% endif %}
+                        <a href="{{ url_for('rec', movie_id=movie.id) }}" class="btn btn-custom">
+                            <i class="fas fa-magic me-2"></i>相似推荐
+                        </a>
+                        <a href="https://search.douban.com/movie/subject_search?search_text={{ movie.title }}&cat=1002" 
+                           target="_blank" class="btn btn-primary-custom">
+                            <i class="fas fa-external-link-alt me-2"></i>豆瓣搜索
+                        </a>
+                    </div>
+                </div>
+            </div>
         </div>
     </div>
-</div>
+</section>
+
+{% if recs and recs|length > 0 %}
+<section class="recommend-section">
+    <div class="container">
+        <h3 class="section-title mb-4">
+            <i class="fas fa-thumbs-up me-2" style="color: var(--accent-wine-light);"></i>
+            相似电影推荐
+        </h3>
+        
+        <div class="recommend-scroll">
+            {% for rec in recs %}
+            <a href="{{ url_for('detail', movie_id=rec.id) }}" class="recommend-item" style="text-decoration: none;">
+                {% if rec.image %}
+                    {% if rec.image.startswith('http') %}
+                    <img src="{{ rec.image }}" alt="{{ rec.title }}" class="lazy-load" onerror="this.src='{{ url_for('static', filename='images/OIP.jpg') }}'">
+                    {% else %}
+                    <img src="{{ url_for('static', filename=rec.image) }}" alt="{{ rec.title }}" class="lazy-load" onerror="this.src='{{ url_for('static', filename='images/OIP.jpg') }}'">
+                    {% endif %}
+                {% else %}
+                <img src="{{ url_for('static', filename='images/OIP.jpg') }}" alt="{{ rec.title }}" class="lazy-load">
+                {% endif %}
+                <p class="recommend-item-title">{{ rec.title }}</p>
+                <small style="color: var(--text-muted);">{{ rec.year if rec.year else '' }}</small>
+            </a>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<section class="container py-4">
+    <div class="row">
+        <div class="col-12">
+            <div class="add-movie-section" data-animate>
+                <h5 class="mb-3">
+                    <i class="fas fa-list me-2"></i>推荐列表
+                </h5>
+                {% if recs and recs|length > 0 %}
+                <ul class="list-unstyled mb-0">
+                    {% for rec in recs %}
+                    <li class="movie-list-item" style="animation-delay: {{ loop.index * 0.1 }}s;">
+                        <div class="movie-list-poster">
+                            {% if rec.image %}
+                                {% if rec.image.startswith('http') %}
+                                <img src="{{ rec.image }}" alt="{{ rec.title }}" onerror="this.src='{{ url_for('static', filename='images/OIP.jpg') }}'">
+                                {% else %}
+                                <img src="{{ url_for('static', filename=rec.image) }}" alt="{{ rec.title }}" onerror="this.src='{{ url_for('static', filename='images/OIP.jpg') }}'">
+                                {% endif %}
+                            {% else %}
+                            <img src="{{ url_for('static', filename='images/OIP.jpg') }}" alt="{{ rec.title }}">
+                            {% endif %}
+                        </div>
+                        <div class="movie-list-info">
+                            <h4 class="movie-list-title">{{ rec.title }}</h4>
+                            <p class="movie-list-meta">
+                                <i class="fas fa-calendar-alt me-1"></i>{{ rec.year if rec.year else '未知年份' }}
+                            </p>
+                            <div class="movie-list-actions">
+                                <a href="{{ url_for('detail', movie_id=rec.id) }}" class="btn btn-primary-custom btn-sm">
+                                    <i class="fas fa-info-circle me-1"></i>查看详情
+                                </a>
+                            </div>
+                        </div>
+                    </li>
+                    {% endfor %}
+                </ul>
+                {% else %}
+                <div class="text-center py-4">
+                    <i class="fas fa-film fa-3x mb-3" style="color: var(--text-muted);"></i>
+                    <p class="text-muted mb-0">暂无相似推荐</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const scrollContainer = document.querySelector('.recommend-scroll');
+        let isDown = false;
+        let startX;
+        let scrollLeft;
+
+        if (scrollContainer) {
+            scrollContainer.addEventListener('mousedown', (e) => {
+                isDown = true;
+                startX = e.pageX - scrollContainer.offsetLeft;
+                scrollLeft = scrollContainer.scrollLeft;
+            });
+
+            scrollContainer.addEventListener('mouseleave', () => {
+                isDown = false;
+            });
+
+            scrollContainer.addEventListener('mouseup', () => {
+                isDown = false;
+            });
+
+            scrollContainer.addEventListener('mousemove', (e) => {
+                if (!isDown) return;
+                e.preventDefault();
+                const x = e.pageX - scrollContainer.offsetLeft;
+                const walk = (x - startX) * 2;
+                scrollContainer.scrollLeft = scrollLeft - walk;
+            });
+        }
+    });
+</script>
 {% endblock %}

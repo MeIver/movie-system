@@ -1,19 +1,44 @@
 {% extends 'base.html' %}
 
 {% block content %}
-<div class="container">
-    <div class="row">
-        <div class="col-3"></div>
-        <div class="col-6">
-            <h3 class="text-center" style="margin: 48px auto 24px">欢迎登陆</h3>
-            <form method="post">
-                <input  class="form-control" type="text" name="username" placeholder="请输入用户名" required style="margin-bottom: 24px">
-                <input  class="form-control" type="password" name="password" placeholder="请输入密码" required style="margin-bottom: 24px">
-                <input class="btn btn-info btn-block" type="submit" name="submit" value="登录">
+<section class="py-5">
+    <div class="container">
+        <div class="auth-card">
+            <div class="text-center mb-4">
+                <i class="fas fa-user-circle fa-4x text-danger mb-3"></i>
+                <h3 class="auth-title">欢迎回来</h3>
+                <p class="text-muted">登录您的账户，探索更多精彩电影</p>
+            </div>
+            <form method="post" class="auth-form">
+                <div class="mb-3">
+                    <label class="form-label">用户名</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-transparent border-end-0">
+                            <i class="fas fa-user text-muted"></i>
+                        </span>
+                        <input type="text" name="username" class="form-control border-start-0" placeholder="请输入用户名" required>
+                    </div>
+                </div>
+                <div class="mb-4">
+                    <label class="form-label">密码</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-transparent border-end-0">
+                            <i class="fas fa-lock text-muted"></i>
+                        </span>
+                        <input type="password" name="password" class="form-control border-start-0" placeholder="请输入密码" required>
+                    </div>
+                </div>
+                <button type="submit" name="submit" class="btn btn-danger w-100 py-2">
+                    <i class="fas fa-sign-in-alt me-2"></i>立即登录
+                </button>
             </form>
+            <hr class="my-4 border-secondary">
+            <div class="text-center">
+                <p class="text-muted mb-0">还没有账户？
+                    <a href="{{ url_for('register') }}" class="text-danger text-decoration-none fw-bold">立即注册</a>
+                </p>
+            </div>
         </div>
-        <div class="col-3"></div>
     </div>
-</div>
-
+</section>
 {% endblock %}

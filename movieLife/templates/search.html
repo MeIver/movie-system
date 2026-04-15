@@ -1,17 +1,54 @@
 {% extends 'base.html' %}
 
 {% block content %}
-<div class="container">
-    <div class="row">
-        <div class="col-2"></div>
-        <div class="col-8">
-            <form method="post" action="{{ url_for('search') }}" style="margin-top: 48px;margin-bottom: 48px">
-                请输入电影标题： <input type="text" name="title" required>
-                <input class="btnn" type="submit" name="submit" value="搜索">
-            </form>
-            <img alt="Walking Totoro" class="totoro" src="{{ url_for('static', filename='images/harrypoter.gif') }}" title="to~to~ro~">
+<section class="py-5">
+    <div class="container">
+        <div class="text-center mb-5">
+            <span class="hero-badge mb-3"><i class="fas fa-search me-2"></i>电影搜索</span>
+            <h1 class="detail-title">发现您的下一部最爱</h1>
+            <p class="text-muted mt-3">输入电影名称，探索海量影片库</p>
         </div>
-        <div class="col-2"></div>
+
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <div class="glass-effect rounded-4 p-5 text-center">
+                    <form method="post" action="{{ url_for('search') }}">
+                        <div class="mb-4">
+                            <div class="input-group input-group-lg">
+                                <span class="input-group-text bg-transparent border-end-0">
+                                    <i class="fas fa-film text-muted"></i>
+                                </span>
+                                <input type="text" name="title" class="form-control border-start-0" placeholder="请输入电影标题..." required>
+                                <button type="submit" name="submit" class="btn btn-danger px-4">
+                                    <i class="fas fa-search me-2"></i>搜索
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                    <div class="mt-4">
+                        <img src="{{ url_for('static', filename='images/harrypoter.gif') }}" alt="Movie Magic" class="img-fluid rounded-3" style="max-height: 200px;">
+                    </div>
+                    <div class="mt-4">
+                        <p class="text-muted mb-2">热门搜索</p>
+                        <div class="d-flex flex-wrap justify-content-center gap-2">
+                            <button type="button" class="btn btn-sm btn-outline-light hot-search" data-title="复仇者联盟">复仇者联盟</button>
+                            <button type="button" class="btn btn-sm btn-outline-light hot-search" data-title="盗梦空间">盗梦空间</button>
+                            <button type="button" class="btn btn-sm btn-outline-light hot-search" data-title="星际穿越">星际穿越</button>
+                            <button type="button" class="btn btn-sm btn-outline-light hot-search" data-title="蝙蝠侠">蝙蝠侠</button>
+                        </div>
+                    </div>
+                    <script>
+                        document.querySelectorAll('.hot-search').forEach(btn => {
+                            btn.addEventListener('click', function() {
+                                const input = document.querySelector('input[name="title"]');
+                                input.value = this.dataset.title;
+                                input.form.submit();
+                            });
+                        });
+                    </script>
+                </div>
+            </div>
+        </div>
     </div>
-</div>
+</section>
 {% endblock %}

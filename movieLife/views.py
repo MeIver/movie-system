@@ -78,9 +78,10 @@ def add():
     userId = current_user.id
     if img.filename!="":
         path = os.path.join(app.root_path, 'static/images/')
+        os.makedirs(path, exist_ok=True)
         file_path = path + img.filename
         img.save(file_path)
-        imgPath = "images/" + img.filename
+        imgPath = "/static/images/" + img.filename
     # 验证数据
     if not name or not year or len(year) > 4 or len(name) > 60:
         flash('Invalid input.')

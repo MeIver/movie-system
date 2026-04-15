@@ -1,16 +1,46 @@
 {% extends 'base.html' %}
+
 {% block content %}
-<div class="container">
-    <div class="row">
-        <div class="col-6">
-            <h3 style="margin: 5% auto">编辑电影信息</h3>
-            <form method="post">
-                电影名称 <input type="text" name="title" autocomplete="off" required value="{{ movie.title }}">
-                上映时间 <input type="text" name="year" autocomplete="off" required value="{{ movie.year }}">
-                <input class="btn btn-primary" type="submit" name="submit" value="更新" style="margin: 5% auto">
-            </form>
+<section class="py-5">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <div class="glass-effect rounded-4 p-5">
+                    <div class="text-center mb-4">
+                        <i class="fas fa-edit fa-3x text-danger mb-3"></i>
+                        <h2>编辑电影信息</h2>
+                    </div>
+                    <form method="post" class="auth-form">
+                        <div class="mb-4">
+                            <label class="form-label">电影名称</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-transparent border-end-0">
+                                    <i class="fas fa-film text-muted"></i>
+                                </span>
+                                <input type="text" name="title" class="form-control border-start-0" autocomplete="off" required value="{{ movie.title }}">
+                            </div>
+                        </div>
+                        <div class="mb-4">
+                            <label class="form-label">上映年份</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-transparent border-end-0">
+                                    <i class="fas fa-calendar-alt text-muted"></i>
+                                </span>
+                                <input type="text" name="year" class="form-control border-start-0" autocomplete="off" required value="{{ movie.year }}">
+                            </div>
+                        </div>
+                        <div class="d-flex gap-3">
+                            <button type="submit" name="submit" class="btn btn-danger flex-grow-1 py-2">
+                                <i class="fas fa-save me-2"></i>保存更新
+                            </button>
+                            <a href="{{ url_for('index') }}" class="btn btn-outline-light px-4">
+                                <i class="fas fa-times me-2"></i>取消
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
         </div>
-        <div class="col-6"></div>
     </div>
-</div>
+</section>
 {% endblock %}

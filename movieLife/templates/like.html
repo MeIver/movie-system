@@ -1,28 +1,61 @@
 {% extends 'base.html' %}
 
 {% block content %}
-<div class="container">
-    <div class="row">
-        <div class="col-12">
-          <ul class="list-group list-group-flush">
-            {% for movie in likes %}
-            <li class="list-group-item" style="display: flex">
-                {% if movie.image %}
-                    <img src="{{ movie.image }}" style="width: 20%;height: 30%">
-                {% else %}
-                    <img src="{{ url_for('static',filename='images/backup.jpg') }}" style="width: 20%;height: 30%">
-                {% endif %}
-                <div style="margin-left: 5%">
-                    <h4 style="margin-bottom: 4%;width: 800px">{{ movie.title }}</h4>
-                    <p>{{ movie.year }}</p>
-                    <span class="float-right">
-                        <a class="btn btn-primary" href="https://search.douban.com/movie/subject_search?search_text={{movie.title}}&cat=1002" target="_blank" title="如果您需要图片，可以前往网络搜索">前往豆瓣</a>
-                    </span>
-                </div>
-            </li>
-            {% endfor %}
-          </ul>
+<section class="py-5">
+    <div class="container">
+        <div class="text-center mb-5">
+            <span class="hero-badge mb-3"><i class="fas fa-heart me-2"></i>我的收藏</span>
+            <h1 class="detail-title">我的电影收藏</h1>
+            <p class="text-muted mt-3">珍藏每一部令您感动的佳作</p>
         </div>
+
+        {% if likes and likes|length > 0 %}
+        <div class="movie-grid">
+            {% for movie in likes %}
+            <div class="movie-card">
+                <div class="movie-poster">
+                    <span class="movie-rating">
+                        <i class="fas fa-star"></i> 8.5
+                    </span>
+                    {% if movie.image %}
+                        {% if movie.image.startswith('http') %}
+                            <img src="{{ movie.image }}" alt="{{ movie.title }}" loading="lazy">
+                        {% elif movie.image.startswith('/') %}
+                            <img src="{{ movie.image }}" alt="{{ movie.title }}" loading="lazy">
+                        {% else %}
+                            <img src="{{ url_for('static', filename=movie.image) }}" alt="{{ movie.title }}" loading="lazy">
+                        {% endif %}
+                    {% else %}
+                        <img src="{{ url_for('static', filename='images/backup.jpg') }}" alt="{{ movie.title }}" loading="lazy">
+                    {% endif %}
+                    <div class="movie-poster-overlay">
+                        <div class="movie-actions">
+                            <a href="https://search.douban.com/movie/subject_search?search_text={{movie.title}}&cat=1002" target="_blank" class="btn" title="豆瓣搜索">
+                                <i class="fas fa-external-link-alt"></i>
+                            </a>
+                            <a href="{{ url_for('detail', movie_id=movie.id) }}" class="btn" title="查看详情">
+                                <i class="fas fa-info"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                <div class="movie-info">
+                    <h5 class="movie-title">{{ movie.title }}</h5>
+                    <p class="movie-year"><i class="fas fa-calendar-alt me-1"></i>{{ movie.year }}</p>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="text-center py-5">
+            <i class="fas fa-heart-broken fa-5x text-muted mb-4"></i>
+            <h3 class="text-muted">暂无收藏</h3>
+            <p class="text-muted mt-2">快去探索电影，添加您的第一部收藏吧！</p>
+            <a href="{{ url_for('index') }}" class="btn btn-danger mt-3">
+                <i class="fas fa-compass me-2"></i>开始探索
+            </a>
+        </div>
+        {% endif %}
     </div>
-</div>
+</section>
 {% endblock %}

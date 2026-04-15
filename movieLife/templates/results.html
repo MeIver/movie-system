@@ -1,34 +1,71 @@
 {% extends 'base.html' %}
 
 {% block content %}
-{% if results != None %}
-
-<div class="container" style="margin-top: 10px">
-    <div class="row">
-        <div class="col-12">
-          <h4>{{ results.length }} 查询结果 </h4>
-          <ul class="list-group list-group-flush">
-            {% for result in results %}
-            <li class="list-group-item" style="display: flex">
-                {% if result.image %}
-                    <a href="{{ url_for('detail', movie_id=result.id) }}"><img src="{{ result.image }}" style="width: 100px;height: 90%"></a>
-                {% else %}
-                    <img src="{{ url_for('static',filename='images/backup.jpg') }}" style="width: 20%;height: 30%">
-                {% endif %}
-                <div style="margin-left: 5%">
-                    <h4 style="margin-bottom: 4%;width: 700px">{{ result.title }}</h4>
-                    <p>{{ result.year }}</p>
-                    <span class="float-right">
-                        <a class="btn btn-primary" href="{{ url_for('detail',movie_id=result.id) }}">详情</a>
-                    </span>
-                </div>
-            </li>
-            {% endfor %}
-          {% else %}
-            <p>暂未查询到结果</p>
-          </ul>
-        {% endif %}
+<section class="py-5">
+    <div class="container">
+        <div class="text-center mb-5">
+            <span class="hero-badge mb-3"><i class="fas fa-list me-2"></i>搜索结果</span>
+            <h1 class="detail-title">电影搜索结果</h1>
         </div>
+
+        {% if results != None and results|length > 0 %}
+        <p class="text-center text-muted mb-4">共找到 {{ results|length }} 部相关电影</p>
+        
+        <div class="movie-grid">
+            {% for result in results %}
+            <div class="movie-card">
+                <div class="movie-poster">
+                    <span class="movie-rating">
+                        <i class="fas fa-star"></i> 8.5
+                    </span>
+                    {% if result.image %}
+                        <a href="{{ url_for('detail', movie_id=result.id) }}">
+                            {% if result.image.startswith('http') %}
+                                <img src="{{ result.image }}" alt="{{ result.title }}" loading="lazy">
+                            {% elif result.image.startswith('/') %}
+                                <img src="{{ result.image }}" alt="{{ result.title }}" loading="lazy">
+                            {% else %}
+                                <img src="{{ url_for('static', filename=result.image) }}" alt="{{ result.title }}" loading="lazy">
+                            {% endif %}
+                        </a>
+                    {% else %}
+                        <img src="{{ url_for('static', filename='images/backup.jpg') }}" alt="{{ result.title }}" loading="lazy">
+                    {% endif %}
+                    <div class="movie-poster-overlay">
+                        <div class="movie-actions">
+                            {% if current_user.is_authenticated %}
+                            <form method="post" action="{{ url_for('like', movie_id=result.id) }}">
+                                <button type="submit" class="btn" title="收藏">
+                                    <i class="fas fa-heart"></i>
+                                </button>
+                            </form>
+                            {% endif %}
+                            <a href="{{ url_for('rec', movie_id=result.id) }}" class="btn" title="相似推荐">
+                                <i class="fas fa-thumbs-up"></i>
+                            </a>
+                            <a href="{{ url_for('detail', movie_id=result.id) }}" class="btn" title="查看详情">
+                                <i class="fas fa-info"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                <div class="movie-info">
+                    <h5 class="movie-title">{{ result.title }}</h5>
+                    <p class="movie-year"><i class="fas fa-calendar-alt me-1"></i>{{ result.year }}</p>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="text-center py-5">
+            <i class="fas fa-search-minus fa-5x text-muted mb-4"></i>
+            <h3 class="text-muted">暂未查询到结果</h3>
+            <p class="text-muted mt-2">请尝试其他关键词搜索</p>
+            <a href="{{ url_for('search') }}" class="btn btn-danger mt-3">
+                <i class="fas fa-search me-2"></i>重新搜索
+            </a>
+        </div>
+        {% endif %}
     </div>
-</div>
+</section>
 {% endblock %}

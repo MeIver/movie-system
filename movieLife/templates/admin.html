@@ -1,10 +1,70 @@
 {% extends 'base.html' %}
 
+{% block title %}关于 - FreshPotatoes{% endblock %}
+
 {% block content %}
-<ul class="movie-list">
-    <li>
-        chenpeng的<a href="https://github.com/chenpengjiayou2009"> Github </a><br>
-        chenpeng的<a href="https://www.linkedin.com/in/peng-chen-74009415a/"> LinkedIn </a>
-    </li>
-</ul>
+<section class="search-section">
+    <div class="container">
+        <div class="search-card" data-animate>
+            <div class="text-center">
+                <i class="fas fa-code fa-3x mb-3" style="color: var(--accent-wine-light);"></i>
+                <h2 class="auth-title">关于项目</h2>
+                <p class="text-muted">FreshPotatoes 电影推荐系统</p>
+            </div>
+        </div>
+        
+        <div class="row justify-content-center mt-4">
+            <div class="col-lg-8">
+                <div class="add-movie-section" data-animate>
+                    <div class="text-center mb-4">
+                        <img src="{{ url_for('static', filename='images/logo.png') }}" 
+                             alt="Logo" 
+                             class="img-fluid mb-3"
+                             style="max-height: 80px;"
+                             onerror="this.style.display='none'">
+                        <h4 class="mb-3">开发者信息</h4>
+                    </div>
+                    
+                    <div class="row justify-content-center">
+                        <div class="col-md-6 mb-4">
+                            <div class="text-center p-4 rounded" style="background: rgba(255,255,255,0.05);">
+                                <i class="fab fa-github fa-3x mb-3" style="color: var(--text-primary);"></i>
+                                <h5>GitHub</h5>
+                                <p class="text-muted mb-3">查看源代码和项目详情</p>
+                                <a href="https://github.com/chenpengjiayou2009" 
+                                   target="_blank" 
+                                   class="btn btn-custom">
+                                    <i class="fab fa-github me-2"></i>访问 GitHub
+                                </a>
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-6 mb-4">
+                            <div class="text-center p-4 rounded" style="background: rgba(255,255,255,0.05);">
+                                <i class="fab fa-linkedin fa-3x mb-3" style="color: #0077b5;"></i>
+                                <h5>LinkedIn</h5>
+                                <p class="text-muted mb-3">联系开发者</p>
+                                <a href="https://www.linkedin.com/in/peng-chen-74009415a/" 
+                                   target="_blank" 
+                                   class="btn btn-custom">
+                                    <i class="fab fa-linkedin me-2"></i>访问 LinkedIn
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="text-center mt-4 pt-4" style="border-top: 1px solid var(--border-color);">
+                        <p class="text-muted mb-2">
+                            <i class="fas fa-info-circle me-1"></i>
+                            本项目基于 Flask 框架开发，采用协同过滤算法实现电影推荐功能
+                        </p>
+                        <small class="text-muted">
+                            使用 Bootstrap 5 + Font Awesome 构建 UI
+                        </small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
 {% endblock %}

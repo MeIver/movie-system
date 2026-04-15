@@ -1,17 +1,74 @@
 {% extends 'base.html' %}
 
+{% block title %}搜索电影 - FreshPotatoes{% endblock %}
+
 {% block content %}
-<div class="container">
-    <div class="row">
-        <div class="col-2"></div>
-        <div class="col-8">
-            <form method="post" action="{{ url_for('search') }}" style="margin-top: 48px;margin-bottom: 48px">
-                请输入电影标题： <input type="text" name="title" required>
-                <input class="btnn" type="submit" name="submit" value="搜索">
+<section class="search-section">
+    <div class="container">
+        <div class="search-card" data-animate>
+            <div class="text-center mb-4">
+                <i class="fas fa-search fa-3x mb-3" style="color: var(--accent-wine-light);"></i>
+                <h2 class="auth-title">搜索电影</h2>
+                <p class="text-muted">输入电影名称，发现精彩内容</p>
+            </div>
+            
+            <form method="post" action="{{ url_for('search') }}">
+                <div class="search-input-group">
+                    <input type="text" name="title" class="form-control-custom" 
+                           placeholder="请输入电影标题..." required autocomplete="off"
+                           autofocus>
+                    <button type="submit" name="submit" class="btn btn-primary-custom">
+                        <i class="fas fa-search me-2"></i>搜索
+                    </button>
+                </div>
             </form>
-            <img alt="Walking Totoro" class="totoro" src="{{ url_for('static', filename='images/harrypoter.gif') }}" title="to~to~ro~">
+            
+            <div class="mt-4">
+                <p class="text-muted mb-2">热门搜索：</p>
+                <div class="d-flex flex-wrap gap-2 justify-content-center">
+                    <span class="badge bg-secondary" style="padding: 0.5rem 1rem; cursor: pointer;">哈利波特</span>
+                    <span class="badge bg-secondary" style="padding: 0.5rem 1rem; cursor: pointer;">阿凡达</span>
+                    <span class="badge bg-secondary" style="padding: 0.5rem 1rem; cursor: pointer;">泰坦尼克号</span>
+                    <span class="badge bg-secondary" style="padding: 0.5rem 1rem; cursor: pointer;">盗梦空间</span>
+                </div>
+            </div>
         </div>
-        <div class="col-2"></div>
+        
+        <div class="text-center mt-5" data-animate>
+            <img src="{{ url_for('static', filename='images/harrypoter.gif') }}" 
+                 alt="Walking Totoro" 
+                 class="img-fluid rounded-4"
+                 style="max-width: 300px; opacity: 0.8;">
+            <p class="text-muted mt-3">
+                <i class="fas fa-magic me-1"></i>
+                探索电影世界的无限可能
+            </p>
+        </div>
     </div>
-</div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const badges = document.querySelectorAll('.badge');
+        const input = document.querySelector('input[name="title"]');
+        
+        badges.forEach(badge => {
+            badge.addEventListener('click', function() {
+                input.value = this.textContent;
+                input.focus();
+            });
+            
+            badge.addEventListener('mouseenter', function() {
+                this.style.transform = 'scale(1.1)';
+                this.style.transition = 'transform 0.2s ease';
+            });
+            
+            badge.addEventListener('mouseleave', function() {
+                this.style.transform = 'scale(1)';
+            });
+        });
+    });
+</script>
 {% endblock %}

@@ -1,28 +1,65 @@
 {% extends 'base.html' %}
 
+{% block title %}相似推荐 - FreshPotatoes{% endblock %}
+
 {% block content %}
-<div class="container">
-    <div class="row">
-        <div class="col-12">
-            <ul class="list-group list-group-flush">
-                {% for movie in recs %}
-                <li class="list-group-item" style="display: flex">
-                    {% if movie.image %}
-                        <img src="{{ movie.image }}" style="width: 20%;height: 30%">
+<section class="search-section">
+    <div class="container">
+        <div class="search-card mb-4" data-animate>
+            <div class="text-center">
+                <i class="fas fa-magic fa-3x mb-3" style="color: var(--accent-wine-light);"></i>
+                <h2 class="auth-title">相似电影推荐</h2>
+                <p class="text-muted mb-0">
+                    {% if recs and recs|length > 0 %}
+                    为您推荐 {{ recs|length }} 部相似电影
                     {% else %}
-                        <img src="{{ url_for('static',filename='images/OIP.jpg') }}" style="width: 20%;height: 30%">
+                    暂无推荐
                     {% endif %}
-                    <div style="margin-left: 5%">
-                        <h4 style="margin-bottom: 4%;width: 800px">{{ movie.title }}</h4>
-                        <p>{{ movie.year }}</p>
-                        <div style="margin-top: 18%">
-                            <a class="btn btn-primary" href="{{ url_for('detail',movie_id=movie.id) }}">详情</a>
+                </p>
+            </div>
+        </div>
+        
+        {% if recs and recs|length > 0 %}
+        <div class="row">
+            <div class="col-12">
+                {% for movie in recs %}
+                <div class="movie-list-item" style="animation-delay: {{ loop.index * 0.1 }}s;" data-animate>
+                    <div class="movie-list-poster">
+                        {% if movie.image %}
+                            {% if movie.image.startswith('http') %}
+                            <img src="{{ movie.image }}" alt="{{ movie.title }}" onerror="this.src='{{ url_for('static', filename='images/OIP.jpg') }}'">
+                            {% else %}
+                            <img src="{{ url_for('static', filename=movie.image) }}" alt="{{ movie.title }}" onerror="this.src='{{ url_for('static', filename='images/OIP.jpg') }}'">
+                            {% endif %}
+                        {% else %}
+                        <img src="{{ url_for('static', filename='images/OIP.jpg') }}" alt="{{ movie.title }}">
+                        {% endif %}
+                    </div>
+                    <div class="movie-list-info">
+                        <h4 class="movie-list-title">{{ movie.title }}</h4>
+                        <p class="movie-list-meta">
+                            <i class="fas fa-calendar-alt me-1"></i>{{ movie.year if movie.year else '未知年份' }}
+                        </p>
+                        <div class="movie-list-actions">
+                            <a href="{{ url_for('detail', movie_id=movie.id) }}" class="btn btn-primary-custom btn-sm">
+                                <i class="fas fa-info-circle me-1"></i>查看详情
+                            </a>
                         </div>
                     </div>
-                </li>
+                </div>
                 {% endfor %}
-            </ul>
+            </div>
         </div>
+        {% else %}
+        <div class="text-center py-5" data-animate>
+            <i class="fas fa-magic fa-4x mb-4" style="color: var(--text-muted);"></i>
+            <h4 class="text-muted">暂无相似推荐</h4>
+            <p class="text-muted mb-4">请尝试浏览其他电影</p>
+            <a href="{{ url_for('index') }}" class="btn btn-primary-custom">
+                <i class="fas fa-film me-2"></i>浏览电影
+            </a>
+        </div>
+        {% endif %}
     </div>
-</div>
+</section>
 {% endblock %}

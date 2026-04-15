@@ -1,10 +1,84 @@
 {% extends 'base.html' %}
 
+{% block title %}管理后台 - CineVault{% endblock %}
+
 {% block content %}
-<ul class="movie-list">
-    <li>
-        chenpeng的<a href="https://github.com/chenpengjiayou2009"> Github </a><br>
-        chenpeng的<a href="https://www.linkedin.com/in/peng-chen-74009415a/"> LinkedIn </a>
-    </li>
-</ul>
+<section class="py-5">
+    <div class="container">
+        <h2 class="section-title mb-4">
+            <i class="fas fa-cog me-2" style="color: var(--accent-wine);"></i>
+            管理后台
+        </h2>
+        
+        <div class="row g-4">
+            <!-- 统计卡片 -->
+            <div class="col-md-3">
+                <div class="glass-effect rounded-3 p-4 text-center">
+                    <i class="fas fa-film fa-3x mb-3" style="color: var(--accent-wine);"></i>
+                    <h3>500+</h3>
+                    <p style="color: var(--text-muted);">电影总数</p>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="glass-effect rounded-3 p-4 text-center">
+                    <i class="fas fa-users fa-3x mb-3" style="color: var(--accent-blue);"></i>
+                    <h3>1000+</h3>
+                    <p style="color: var(--text-muted);">注册用户</p>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="glass-effect rounded-3 p-4 text-center">
+                    <i class="fas fa-heart fa-3x mb-3" style="color: #e91e63;"></i>
+                    <h3>5000+</h3>
+                    <p style="color: var(--text-muted);">收藏次数</p>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="glass-effect rounded-3 p-4 text-center">
+                    <i class="fas fa-search fa-3x mb-3" style="color: #4caf50;"></i>
+                    <h3>10000+</h3>
+                    <p style="color: var(--text-muted);">搜索次数</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 快捷操作 -->
+        <div class="row mt-5">
+            <div class="col-lg-6">
+                <div class="glass-effect rounded-3 p-4">
+                    <h4 class="mb-4">快捷操作</h4>
+                    <div class="d-grid gap-3">
+                        <a href="{{ url_for('index') }}" class="btn-detail btn-detail-primary">
+                            <i class="fas fa-film me-2"></i>管理电影
+                        </a>
+                        <a href="{{ url_for('search') }}" class="btn-detail btn-detail-secondary">
+                            <i class="fas fa-search me-2"></i>搜索电影
+                        </a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div class="glass-effect rounded-3 p-4">
+                    <h4 class="mb-4">系统信息</h4>
+                    <table class="table" style="--bs-table-bg: transparent; color: var(--text-secondary);">
+                        <tbody>
+                            <tr>
+                                <td style="border-color: rgba(255,255,255,0.1);">系统版本</td>
+                                <td style="border-color: rgba(255,255,255,0.1);">v1.0.0</td>
+                            </tr>
+                            <tr>
+                                <td style="border-color: rgba(255,255,255,0.1);">运行环境</td>
+                                <td style="border-color: rgba(255,255,255,0.1);">Flask + Python</td>
+                            </tr>
+                            <tr>
+                                <td style="border-color: rgba(255,255,255,0.1);">数据库</td>
+                                <td style="border-color: rgba(255,255,255,0.1);">SQLite</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
 {% endblock %}

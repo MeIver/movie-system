@@ -1,17 +1,83 @@
 {% extends 'base.html' %}
 
+{% block title %}搜索电影 - CineVault{% endblock %}
+
 {% block content %}
-<div class="container">
-    <div class="row">
-        <div class="col-2"></div>
-        <div class="col-8">
-            <form method="post" action="{{ url_for('search') }}" style="margin-top: 48px;margin-bottom: 48px">
-                请输入电影标题： <input type="text" name="title" required>
-                <input class="btnn" type="submit" name="submit" value="搜索">
-            </form>
-            <img alt="Walking Totoro" class="totoro" src="{{ url_for('static', filename='images/harrypoter.gif') }}" title="to~to~ro~">
+<section class="search-hero">
+    <div class="container">
+        <h2 class="animate-fade-in-up">
+            <i class="fas fa-search me-3 text-gradient"></i>
+            搜索电影
+        </h2>
+        <p style="color: var(--text-secondary); margin-bottom: 2rem;">
+            在数千部电影中找到您想看的影片
+        </p>
+        
+        <form method="post" action="{{ url_for('search') }}" class="search-form-large animate-fade-in-up" style="animation-delay: 0.2s;">
+            <input type="text" name="title" placeholder="输入电影名称..." required autofocus>
+            <button type="submit">
+                <i class="fas fa-search"></i>
+            </button>
+        </form>
+        
+        <!-- 热门搜索标签 -->
+        <div class="mt-5 animate-fade-in-up" style="animation-delay: 0.4s;">
+            <p style="color: var(--text-muted); font-size: 0.875rem; margin-bottom: 1rem;">热门搜索</p>
+            <div class="d-flex flex-wrap justify-content-center gap-2">
+                <a href="#" class="search-tag" onclick="setSearch('肖申克的救赎'); return false;">肖申克的救赎</a>
+                <a href="#" class="search-tag" onclick="setSearch('阿甘正传'); return false;">阿甘正传</a>
+                <a href="#" class="search-tag" onclick="setSearch('泰坦尼克号'); return false;">泰坦尼克号</a>
+                <a href="#" class="search-tag" onclick="setSearch('盗梦空间'); return false;">盗梦空间</a>
+                <a href="#" class="search-tag" onclick="setSearch('星际穿越'); return false;">星际穿越</a>
+                <a href="#" class="search-tag" onclick="setSearch('千与千寻'); return false;">千与千寻</a>
+            </div>
         </div>
-        <div class="col-2"></div>
     </div>
+</section>
+
+<!-- 装饰动画元素 -->
+<div class="search-decoration" style="position: fixed; bottom: 10%; left: 50%; transform: translateX(-50%); opacity: 0.3; pointer-events: none;">
+    <img src="{{ url_for('static', filename='images/harrypoter.gif') }}" alt="decoration" style="max-width: 200px; filter: grayscale(50%);">
 </div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function setSearch(keyword) {
+    document.querySelector('.search-form-large input').value = keyword;
+    document.querySelector('.search-form-large').submit();
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+    // 搜索标签悬停效果
+    const tags = document.querySelectorAll('.search-tag');
+    tags.forEach(tag => {
+        tag.style.cssText = `
+            display: inline-block;
+            padding: 0.5rem 1rem;
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 25px;
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 0.875rem;
+            transition: all 0.2s ease;
+        `;
+        
+        tag.addEventListener('mouseenter', function() {
+            this.style.background = 'rgba(139,28,63,0.2)';
+            this.style.borderColor = 'var(--accent-wine)';
+            this.style.color = 'var(--text-primary)';
+            this.style.transform = 'translateY(-2px)';
+        });
+        
+        tag.addEventListener('mouseleave', function() {
+            this.style.background = 'rgba(255,255,255,0.05)';
+            this.style.borderColor = 'rgba(255,255,255,0.1)';
+            this.style.color = 'var(--text-secondary)';
+            this.style.transform = 'translateY(0)';
+        });
+    });
+});
+</script>
 {% endblock %}

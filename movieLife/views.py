@@ -11,7 +11,10 @@ def index():
     page = int(request.args.get("page",0))
     # user = User.query.filter(User.id==current_user.id).first()
     movies = Movie.query.offset(page*20).limit(20).all()
-    return render_template('index.html', movies=movies)
+    # 计算总页数
+    total_movies = Movie.query.count()
+    total_pages = (total_movies + 19) // 20  # 每页20部，向上取整
+    return render_template('index.html', movies=movies, total_pages=total_pages, current_page=page)
 
 
 @app.route('/login', methods=['GET', 'POST'])

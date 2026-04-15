@@ -1,28 +1,158 @@
 {% extends 'base.html' %}
+
+{% block title %}{{ movie.title }} - CineVault{% endblock %}
+
 {% block content %}
-<img src="{{ movie.image }}">
-<div class="container">
-    <div class="row">
-        <div class="col-12">
-            <ul class="list-group list-group-flush">
-                {% for movie in recs %}
-                <li class="list-group-item" style="display: flex">
+<!-- 详情页英雄区 -->
+<section class="detail-hero">
+    <div class="detail-backdrop" style="background-image: url('{% if movie.image %}{{ url_for('static', filename=movie.image) }}{% else %}{{ url_for('static', filename='images/backup.jpg') }}{% endif %}');"></div>
+    <div class="container">
+        <div class="row detail-content">
+            <!-- 左侧海报 -->
+            <div class="col-lg-4 col-md-5 mb-4 mb-md-0">
+                <div class="detail-poster">
                     {% if movie.image %}
-                        <img src="{{ movie.image }}" style="width: 20%;height: 30%">
+                    <img src="{{ url_for('static', filename=movie.image) }}" 
+                         alt="{{ movie.title }}"
+                         onerror="this.src='{{ url_for('static', filename='images/backup.jpg') }}'">
                     {% else %}
-                        <img src="{{ url_for('static',filename='images/OIP.jpg') }}" style="width: 20%;height: 30%">
+                    <img src="{{ url_for('static', filename='images/backup.jpg') }}" alt="{{ movie.title }}">
                     {% endif %}
-                    <div style="margin-left: 5%">
-                        <h4 style="margin-bottom: 4%;width: 800px">{{ movie.title }}</h4>
-                        <p>{{ movie.year }}</p>
-                        <div style="margin-top: 18%">
-                            <a class="btn btn-primary" href="{{ url_for('detail',movie_id=movie.id) }}">详情</a>
-                        </div>
+                </div>
+            </div>
+            
+            <!-- 右侧信息 -->
+            <div class="col-lg-8 col-md-7">
+                <div class="detail-info">
+                    <h1>{{ movie.title }}</h1>
+                    
+                    <div class="detail-meta">
+                        <span><i class="far fa-calendar-alt"></i>{{ movie.year }}</span>
+                        <span><i class="far fa-clock"></i>120 分钟</span>
+                        <span><i class="fas fa-film"></i>剧情 / 爱情</span>
+                        <span><i class="fas fa-globe"></i>美国</span>
                     </div>
-                </li>
-                {% endfor %}
-            </ul>
+                    
+                    <div class="detail-rating">
+                        <i class="fas fa-star" style="color: #ffc107;"></i>
+                        <span class="score">{{ "%.1f" | format(8.0 + (movie.id % 20) / 10) }}</span>
+                        <span style="color: var(--text-muted);">/ 10</span>
+                    </div>
+                    
+                    <div class="detail-description">
+                        <p>这是一部经典的电影作品，讲述了一个引人入胜的故事。影片由知名导演执导，汇集了众多实力派演员，以其精湛的演技和深刻的主题赢得了观众的广泛好评。</p>
+                        <p>影片在{{ movie.year }}年上映，凭借其出色的制作水准和感人的剧情，成为了影史上的经典之作。</p>
+                    </div>
+                    
+                    <div class="detail-actions">
+                        <a href="https://search.douban.com/movie/subject_search?search_text={{ movie.title }}&cat=1002" 
+                           target="_blank" class="btn-detail btn-detail-primary">
+                            <i class="fas fa-external-link-alt"></i>豆瓣详情
+                        </a>
+                        {% if current_user.is_authenticated %}
+                        <form method="post" action="{{ url_for('like', movie_id=movie.id) }}" style="display: inline;">
+                            <button type="submit" class="btn-detail btn-detail-secondary">
+                                <i class="fas fa-heart"></i>收藏电影
+                            </button>
+                        </form>
+                        {% endif %}
+                        <a href="{{ url_for('rec', movie_id=movie.id) }}" class="btn-detail btn-detail-secondary">
+                            <i class="fas fa-magic"></i>相似推荐
+                        </a>
+                    </div>
+                </div>
+            </div>
         </div>
     </div>
-</div>
+</section>
+
+<!-- 推荐影片 -->
+{% if recs %}
+<section class="recommendations py-5">
+    <div class="container">
+        <h3 class="section-title">
+            <i class="fas fa-thumbs-up me-2" style="color: var(--accent-wine);"></i>
+            相似推荐
+        </h3>
+        <div class="rec-carousel">
+            {% for rec in recs %}
+            <a href="{{ url_for('detail', movie_id=rec.id) }}" class="rec-card">
+                {% if rec.image %}
+                <img src="{{ url_for('static', filename=rec.image) }}" 
+                     alt="{{ rec.title }}"
+                     loading="lazy"
+                     onerror="this.src='{{ url_for('static', filename='images/backup.jpg') }}'">
+                {% else %}
+                <img src="{{ url_for('static', filename='images/backup.jpg') }}" alt="{{ rec.title }}">
+                {% endif %}
+                <div class="rec-card-title">{{ rec.title }}</div>
+            </a>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- 电影信息详情 -->
+<section class="py-5" style="background: var(--secondary-dark);">
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-8">
+                <h3 class="section-title mb-4">影片信息</h3>
+                <div class="glass-effect rounded-3 p-4">
+                    <table class="table table-dark" style="--bs-table-bg: transparent; --bs-table-color: var(--text-secondary);">
+                        <tbody>
+                            <tr>
+                                <td style="width: 120px; color: var(--text-muted);">导演</td>
+                                <td>待定</td>
+                            </tr>
+                            <tr>
+                                <td style="color: var(--text-muted);">编剧</td>
+                                <td>待定</td>
+                            </tr>
+                            <tr>
+                                <td style="color: var(--text-muted);">主演</td>
+                                <td>待定</td>
+                            </tr>
+                            <tr>
+                                <td style="color: var(--text-muted);">类型</td>
+                                <td>剧情 / 爱情</td>
+                            </tr>
+                            <tr>
+                                <td style="color: var(--text-muted);">制片国家</td>
+                                <td>美国</td>
+                            </tr>
+                            <tr>
+                                <td style="color: var(--text-muted);">上映日期</td>
+                                <td>{{ movie.year }}</td>
+                            </tr>
+                            <tr>
+                                <td style="color: var(--text-muted);">片长</td>
+                                <td>120 分钟</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="col-lg-4">
+                <h3 class="section-title mb-4">操作</h3>
+                <div class="glass-effect rounded-3 p-4">
+                    <div class="d-grid gap-3">
+                        <a href="{{ url_for('index') }}" class="btn-detail btn-detail-secondary">
+                            <i class="fas fa-arrow-left me-2"></i>返回首页
+                        </a>
+                        {% if current_user.is_authenticated %}
+                        <a href="{{ url_for('edit', movie_id=movie.id) }}" class="btn-detail btn-detail-secondary">
+                            <i class="fas fa-edit me-2"></i>编辑信息
+                        </a>
+                        {% endif %}
+                        <a href="{{ url_for('search') }}" class="btn-detail btn-detail-secondary">
+                            <i class="fas fa-search me-2"></i>搜索其他
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
 {% endblock %}

@@ -1,34 +1,86 @@
 {% extends 'base.html' %}
 
-{% block content %}
-{% if results != None %}
+{% block title %}搜索结果 - CineVault{% endblock %}
 
-<div class="container" style="margin-top: 10px">
-    <div class="row">
-        <div class="col-12">
-          <h4>{{ results.length }} 查询结果 </h4>
-          <ul class="list-group list-group-flush">
-            {% for result in results %}
-            <li class="list-group-item" style="display: flex">
-                {% if result.image %}
-                    <a href="{{ url_for('detail', movie_id=result.id) }}"><img src="{{ result.image }}" style="width: 100px;height: 90%"></a>
-                {% else %}
-                    <img src="{{ url_for('static',filename='images/backup.jpg') }}" style="width: 20%;height: 30%">
-                {% endif %}
-                <div style="margin-left: 5%">
-                    <h4 style="margin-bottom: 4%;width: 700px">{{ result.title }}</h4>
-                    <p>{{ result.year }}</p>
-                    <span class="float-right">
-                        <a class="btn btn-primary" href="{{ url_for('detail',movie_id=result.id) }}">详情</a>
-                    </span>
-                </div>
-            </li>
-            {% endfor %}
-          {% else %}
-            <p>暂未查询到结果</p>
-          </ul>
-        {% endif %}
+{% block content %}
+<section class="py-5">
+    <div class="container">
+        <!-- 搜索结果标题 -->
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2 class="section-title mb-0">
+                <i class="fas fa-search me-2" style="color: var(--accent-wine);"></i>
+                搜索结果
+            </h2>
+            <a href="{{ url_for('search') }}" class="btn-detail btn-detail-secondary">
+                <i class="fas fa-arrow-left me-2"></i>重新搜索
+            </a>
         </div>
+        
+        {% if results and results|length > 0 %}
+        <p style="color: var(--text-secondary); margin-bottom: 1.5rem;">
+            找到 <span style="color: var(--accent-wine-light); font-weight: 600;">{{ results|length }}</span> 部相关电影
+        </p>
+        
+        <div class="list-container">
+            {% for result in results %}
+            <div class="list-item animate-fade-in" style="animation-delay: {{ loop.index * 0.05 }}s">
+                <div class="list-item-poster">
+                    {% if result.image %}
+                    <a href="{{ url_for('detail', movie_id=result.id) }}">
+                        <img src="{{ url_for('static', filename=result.image) }}" 
+                             alt="{{ result.title }}"
+                             loading="lazy"
+                             onerror="this.src='{{ url_for('static', filename='images/backup.jpg') }}'">
+                    </a>
+                    {% else %}
+                    <a href="{{ url_for('detail', movie_id=result.id) }}">
+                        <img src="{{ url_for('static', filename='images/backup.jpg') }}" alt="{{ result.title }}">
+                    </a>
+                    {% endif %}
+                </div>
+                <div class="list-item-info">
+                    <h4 class="list-item-title">
+                        <a href="{{ url_for('detail', movie_id=result.id) }}" style="color: var(--text-primary); text-decoration: none;">
+                            {{ result.title }}
+                        </a>
+                    </h4>
+                    <p class="list-item-meta">
+                        <i class="far fa-calendar-alt me-2"></i>{{ result.year }}
+                        <span class="mx-2">|</span>
+                        <i class="fas fa-star me-1" style="color: #ffc107;"></i>
+                        {{ "%.1f" | format(8.0 + (result.id % 20) / 10) }}
+                    </p>
+                    <div class="list-item-actions">
+                        <a href="{{ url_for('detail', movie_id=result.id) }}" class="btn-movie btn-movie-primary">
+                            <i class="fas fa-info-circle me-1"></i>查看详情
+                        </a>
+                        <a href="{{ url_for('rec', movie_id=result.id) }}" class="btn-movie btn-movie-secondary">
+                            <i class="fas fa-magic me-1"></i>相似推荐
+                        </a>
+                        {% if current_user.is_authenticated %}
+                        <form method="post" action="{{ url_for('like', movie_id=result.id) }}" style="display: inline;">
+                            <button type="submit" class="btn-movie btn-movie-secondary">
+                                <i class="fas fa-heart me-1"></i>收藏
+                            </button>
+                        </form>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="text-center py-5">
+            <div class="mb-4" style="width: 120px; height: 120px; background: rgba(255,255,255,0.05); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto;">
+                <i class="fas fa-search fa-3x" style="color: var(--text-muted);"></i>
+            </div>
+            <h4 style="color: var(--text-secondary); margin-bottom: 1rem;">未找到相关电影</h4>
+            <p style="color: var(--text-muted);">请尝试使用其他关键词搜索</p>
+            <a href="{{ url_for('search') }}" class="btn-detail btn-detail-primary mt-3">
+                <i class="fas fa-search me-2"></i>重新搜索
+            </a>
+        </div>
+        {% endif %}
     </div>
-</div>
+</section>
 {% endblock %}

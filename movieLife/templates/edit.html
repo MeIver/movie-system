@@ -1,16 +1,84 @@
 {% extends 'base.html' %}
+
+{% block title %}编辑电影 - {{ movie.title }} - CineVault{% endblock %}
+
 {% block content %}
-<div class="container">
-    <div class="row">
-        <div class="col-6">
-            <h3 style="margin: 5% auto">编辑电影信息</h3>
-            <form method="post">
-                电影名称 <input type="text" name="title" autocomplete="off" required value="{{ movie.title }}">
-                上映时间 <input type="text" name="year" autocomplete="off" required value="{{ movie.year }}">
-                <input class="btn btn-primary" type="submit" name="submit" value="更新" style="margin: 5% auto">
-            </form>
+<section class="py-5">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <div class="form-cinema animate-fade-in-up">
+                    <div class="text-center mb-4">
+                        <div class="mb-3" style="width: 80px; height: 80px; background: var(--gradient-primary); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto;">
+                            <i class="fas fa-edit fa-2x"></i>
+                        </div>
+                        <h3>编辑电影信息</h3>
+                        <p style="color: var(--text-muted); font-size: 0.875rem;">修改 {{ movie.title }} 的相关信息</p>
+                    </div>
+                    
+                    <form method="post">
+                        <div class="row">
+                            <div class="col-md-8">
+                                <div class="form-group">
+                                    <label class="form-label">
+                                        <i class="fas fa-film me-2"></i>电影名称
+                                    </label>
+                                    <input type="text" name="title" class="form-control-cinema" 
+                                           value="{{ movie.title }}" required>
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label class="form-label">
+                                        <i class="far fa-calendar-alt me-2"></i>上映年份
+                                    </label>
+                                    <input type="text" name="year" class="form-control-cinema" 
+                                           value="{{ movie.year }}" required>
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label class="form-label">
+                                        <i class="fas fa-info-circle me-2"></i>电影简介
+                                    </label>
+                                    <textarea class="form-control-cinema" rows="4" placeholder="请输入电影简介（可选）"></textarea>
+                                </div>
+                            </div>
+                            
+                            <div class="col-md-4">
+                                <div class="text-center">
+                                    <label class="form-label">
+                                        <i class="fas fa-image me-2"></i>电影海报
+                                    </label>
+                                    <div class="mt-2" style="border-radius: var(--border-radius); overflow: hidden;">
+                                        {% if movie.image %}
+                                        <img src="{{ url_for('static', filename=movie.image) }}" 
+                                             alt="{{ movie.title }}" 
+                                             style="width: 100%; height: auto;"
+                                             onerror="this.src='{{ url_for('static', filename='images/backup.jpg') }}'">
+                                        {% else %}
+                                        <img src="{{ url_for('static', filename='images/backup.jpg') }}" 
+                                             alt="{{ movie.title }}" 
+                                             style="width: 100%; height: auto;">
+                                        {% endif %}
+                                    </div>
+                                    <small style="color: var(--text-muted);">当前海报</small>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <hr style="border-color: rgba(255,255,255,0.1); margin: 2rem 0;">
+                        
+                        <div class="d-flex gap-3">
+                            <button type="submit" class="btn-form flex-fill">
+                                <i class="fas fa-save me-2"></i>保存修改
+                            </button>
+                            <a href="{{ url_for('detail', movie_id=movie.id) }}" class="btn-detail btn-detail-secondary flex-fill" style="text-align: center;">
+                                <i class="fas fa-times me-2"></i>取消
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
         </div>
-        <div class="col-6"></div>
     </div>
-</div>
+</section>
 {% endblock %}
